@@ -1,0 +1,8 @@
+.dfx/
+node_modules/
+.env
+src/frontend/dist/
+.mops/
+*.wasm
+*.wasm.gz
+*.most

@@ -1,0 +1,72 @@
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = record {name: text;};
+type UploadProgress = 
+ record {
+   fileName: text;
+   lastUpdateTime: int;
+   progressPercentage: nat;
+   startTime: int;
+   totalSize: nat;
+   uploadedSize: nat;
+ };
+type Folder = 
+ record {
+   files: vec text;
+   name: text;
+   path: text;
+   subfolders: vec text;
+ };
+type FileReference = 
+ record {
+   hash: text;
+   path: text;
+ };
+service : {
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  completeUpload: (fileName: text) -> ();
+  /// Create a folder and register it under its parent's subfolders list.
+  createFolder: (name: text, path: text) -> ();
+  /// Delete a file by its full path.
+  /// Verifies the file reference exists BEFORE modifying the folder,
+  /// preventing inconsistent state (folder updated but registry not cleaned).
+  deleteFile: (filePath: text) -> ();
+  /// Delete a folder and remove it from its parent's subfolders list.
+  deleteFolder: (path: text) -> ();
+  /// Drop a file reference. Decrements refCount; if it reaches 0, blob is removed.
+  dropFileReference: (path: text) -> ();
+  /// Retrieve a blob by its SHA-256 hex hash.
+  /// Only the original uploader (owner) can retrieve the blob.
+  getBlob: (hash: text) -> (opt blob) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  getFileReference: (path: text) -> (FileReference) query;
+  getUploadProgress: (fileName: text) -> (opt UploadProgress) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  initializeAccessControl: () -> ();
+  isCallerAdmin: () -> (bool) query;
+  listAllFolders: () -> (vec Folder) query;
+  listFileReferences: () -> (vec FileReference) query;
+  listFolderContents: (path: text) -> (opt Folder) query;
+  listRootFolders: () -> (vec Folder) query;
+  /// Move a file from source folder to destination folder.
+  moveFile: (filePath: text, sourceFolderPath: text, destinationFolderPath:
+   text) -> ();
+  /// Register a file path → hash mapping.
+  /// Call this AFTER storeBlob. RefCount is managed by storeBlob/dropFileReference.
+  registerFileReference: (path: text, hash: text) -> ();
+  /// Remove a blob by its SHA-256 hex hash.
+  removeBlob: (hash: text) -> ();
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+  startUpload: (fileName: text, totalSize: nat) -> ();
+  /// Store a blob and return its SHA-256 hex hash.
+  /// If the same content already exists, increments refCount instead of duplicating.
+  storeBlob: (data: blob) -> (text);
+  updateUploadProgress: (fileName: text, chunkSize: nat) -> ();
+  /// Upload a file: append to existing folder record, never overwrite.
+  uploadFile: (name: text, size: nat, folderPath: text, fileType: text) -> ();
+}

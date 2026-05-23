@@ -1,0 +1,7 @@
+{
+  "name": "icp-file-vault",
+  "type": "module",
+  "engines": { "node": ">=22.0.0", "pnpm": ">=7.0.0" },
+  "scripts": { "build": "pnpm -r --if-present run build" },
+  "pnpm": { "onlyBuiltDependencies": ["@biomejs/biome", "esbuild", "sharp"] }
+}

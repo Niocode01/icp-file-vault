@@ -1,0 +1,69 @@
+type UserRole = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserProfile = record {name: text;};
+type UploadProgress = 
+ record {
+   fileName: text;
+   lastUpdateTime: int;
+   progressPercentage: nat;
+   startTime: int;
+   totalSize: nat;
+   uploadedSize: nat;
+ };
+type Folder = 
+ record {
+   files: vec text;
+   name: text;
+   path: text;
+   subfolders: vec text;
+ };
+type FileReference = 
+ record {
+   hash: text;
+   path: text;
+ };
+service : {
+  assignCallerUserRole: (user: principal, role: UserRole) -> ();
+  completeUpload: (fileName: text) -> ();
+  createFolder: (name: text, path: text) -> ();
+  deleteFile: (filePath: text) -> ();
+  deleteFolder: (path: text) -> ();
+  /// Drop a file reference (caller's registry only).
+  dropFileReference: (path: text) -> ();
+  /// Retrieve a blob by its SHA-256 hex hash.
+  /// Only the original uploaders (owners) can retrieve.
+  getBlob: (hash: text) -> (opt blob) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole) query;
+  /// Get a file reference by path (caller's registry only).
+  getFileReference: (path: text) -> (opt FileReference) query;
+  getUploadProgress: (fileName: text) -> (opt UploadProgress) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  initializeAccessControl: () -> ();
+  isCallerAdmin: () -> (bool) query;
+  listAllFolders: () -> (vec Folder) query;
+  /// List only the CALLER's file references (not all users).
+  listFileReferences: () -> (vec FileReference) query;
+  listFolderContents: (path: text) -> (opt Folder) query;
+  listRootFolders: () -> (vec Folder) query;
+  moveFile: (filePath: text, sourceFolderPath: text, destinationFolderPath:
+   text) -> ();
+  /// Register a file path → hash mapping for the caller.
+  registerFileReference: (path: text, hash: text) -> ();
+  /// Remove a blob by its SHA-256 hex hash.
+  /// Only owners can remove. If any owner removes, the blob is deleted.
+  removeBlob: (hash: text) -> ();
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+  startUpload: (fileName: text, totalSize: nat) -> ();
+  /// Store a blob. Returns its SHA-256 hex hash.
+  /// If content already exists, adds caller to owners list and increments refCount.
+  /// Rejects blobs larger than MAX_BLOB_SIZE (100 MB).
+  storeBlob: (data: blob) -> (text);
+  updateUploadProgress: (fileName: text, chunkSize: nat) -> ();
+  uploadFile: (name: text, _size: nat, folderPath: text, _fileType: text) ->
+   ();
+}

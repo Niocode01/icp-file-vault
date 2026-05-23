@@ -1,0 +1,22 @@
+[
+  {
+    "match": "**/*",
+    "security_policy": "standard"
+  },
+  {
+    "match": ".well-known/**",
+    "security_policy": "standard"
+  },
+  {
+    "match": "index.html",
+    "headers": {
+      "Cache-Control": "no-cache, must-revalidate"
+    }
+  },
+  {
+    "match": "assets/**",
+    "headers": {
+      "Cache-Control": "public, max-age=31536000, immutable"
+    }
+  }
+]

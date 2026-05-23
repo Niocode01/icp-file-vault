@@ -1,0 +1,38 @@
+{
+  "canisters": {
+    "backend": {
+      "main": "src/backend/main.mo",
+      "type": "motoko",
+      "args": "--default-persistent-actors --actor-idl=src/backend/system-idl --implicit-package=core -no-check-ir"
+    },
+    "frontend": {
+      "dependencies": ["backend"],
+      "source": ["src/frontend/dist"],
+      "type": "assets"
+    }
+  },
+  "defaults": {
+    "build": {
+      "args": "",
+      "packtool": "mops sources"
+    }
+  },
+  "networks": {
+    "ic": {
+      "providers": ["https://icp-api.io"],
+      "type": "persistent",
+      "replica": {
+        "subnet_type": "application"
+      }
+    },
+    "local": {
+      "providers": ["http://localhost:8081"],
+      "type": "persistent",
+      "replica": {
+        "subnet_type": "application"
+      }
+    }
+  },
+  "output_env_file": ".env",
+  "version": 1
+}
